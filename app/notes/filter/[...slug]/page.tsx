@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import type { Metadata } from "next";
 import { fetchNotes } from "@/lib/api";
+
 interface NotesPageProps {
   params: Promise<{ slug: string[] }>;
 }
@@ -15,14 +16,16 @@ export async function generateMetadata({
   params,
 }: NotesPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const tag = slug[0] == "All" ? "All" : slug[0];
+  const currentTag = slug?.[0];
+  const tagLabel = currentTag === "all" ? "all" : currentTag;
+
   return {
-    title: `${tag} Notes`,
-    description: `Перегляньте нотатки, відфільтровані за ${tag}`,
+    title: `${tagLabel} Notes`,
+    description: `Перегляньте нотатки, відфільтровані за ${tagLabel}`,
     openGraph: {
-      title: `${tag} Notes`,
-      description: `Перегляньте нотатки, відфільтровані за ${tag}`,
-      url: `https://08-zustand-two-pi.vercel.app/notes/filter/${slug}`,
+      title: `${tagLabel} Notes`,
+      description: `Перегляньте нотатки, відфільтровані за ${tagLabel}`,
+      url: `https://08-zustand-i4kg.vercel.app/notes/filter/${slug.join("/")}`,
       images: [
         {
           url: "https://ac.goit.global/fullstack/react/notehub-og-meta.jpg",
@@ -36,7 +39,9 @@ export async function generateMetadata({
 
 const NotesPage = async ({ params }: NotesPageProps) => {
   const { slug } = await params;
-  const tag = slug[0] == "All" ? undefined : slug[0];
+  const currentTag = slug?.[0];
+  const tag = currentTag === "all" ? undefined : currentTag;
+
   const queryClient = new QueryClient();
   const query = "";
   const currentPage = 1;
@@ -45,6 +50,7 @@ const NotesPage = async ({ params }: NotesPageProps) => {
     queryKey: ["notes", query, currentPage, tag],
     queryFn: () => fetchNotes(query, currentPage, tag),
   });
+
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <Notes tag={tag} />
